@@ -18,7 +18,7 @@ export PIPER_VOICES_PATH="$HOME/piper/voices"
 ## native-host (Rust program), 
     cargo build --release
     ./install.sh
-    ./create_manifest_native_messaging.sh
+    ./create_manifest_native_messaging.sh   EXTENSION_ID      ##__You will found extension under detail when the extension is load in your browser__
 
 
 ## Current status

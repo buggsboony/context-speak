@@ -18,8 +18,8 @@ NATIVE_DIR="$HOME/.var/app/org.ecosia.Browser/config/EcosiaBrowser/NativeMessagi
 MANIFEST="$NATIVE_DIR/org.context_speak.host.json"
 
 if [[ ! -x "$LAUNCHER" ]]; then
-  echo "Erreur : lanceur absent ou non exécutable : $LAUNCHER" >&2
-  echo "Crée d'abord le lanceur Native Messaging." >&2
+  echo "Error : Launcher not found or not executable : $LAUNCHER" >&2
+  echo "Native messaging launcher must be created before" >&2
   exit 1
 fi
 
@@ -37,4 +37,4 @@ cat > "$MANIFEST" <<MANIFEST_EOF
 }
 MANIFEST_EOF
 
-echo "Manifeste créé : $MANIFEST"
+echo "Manifest file created : $MANIFEST"
