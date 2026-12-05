@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "Context Speak",
+  "version": "0.3.0",
+  "description": "Send selected text to a local command from the context menu.",
+  "permissions": ["contextMenus", "nativeMessaging"],
+  "background": {
+    "service_worker": "background.js"
+  }
+}

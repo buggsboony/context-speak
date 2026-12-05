@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+set -o pipefail
+
+export PATH="$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin"
+: "${PIPER_VOICES_PATH:?PIPER_VOICES_PATH must be set}"
+ 
+langue="${1:-fr}"
+
+case "$langue" in
+    fr|français|francais)
+        model="$PIPER_VOICES_PATH/fr_FR-siwis-medium.onnx"
+        ;;
+    en|anglais|english)
+        model="$PIPER_VOICES_PATH/en_GB-vctk-medium.onnx"
+        ;;
+    *)
+        echo "Usage: command | piperplay [fr|en]" >&2
+        exit 1
+        ;;
+esac
+
+if [[ ! -f "$model" ]]; then
+    echo "Piper model not found: $model" >&2
+    exit 1
+fi
+
+piper --model "$model" --output-raw \
+    | ffmpeg -hide_banner -loglevel error \
+        -f s16le -ar 22050 -ac 1 -i pipe:0 \
+        -f wav pipe:1 \
+    | mpv --no-video -
