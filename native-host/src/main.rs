@@ -36,11 +36,14 @@ fn main() -> io::Result<()> {
         }
     };
         
-    let home = env::var("HOME").unwrap_or_default();    
+
+    //2026-12-05 18:13:00 - Config (facultative)
+    let home = env::var("HOME").unwrap_or_default();
     let config_path = format!("{home}/.config/context-speak/config.json");
 
     let config_text = match fs::read_to_string(&config_path) {
         Ok(text) => text,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => "{}".to_string(),
         Err(error) => {
             send_message(&json!({
                 "ok": false,
@@ -50,8 +53,7 @@ fn main() -> io::Result<()> {
         }
     };
 
-
-//2026-12-05 14:33:53 - Config
+    //2026-12-05 14:33:53 - Config
     let config: Value = match serde_json::from_str(&config_text) {
         Ok(config) => config,
         Err(error) => {
@@ -60,18 +62,12 @@ fn main() -> io::Result<()> {
         }
     };
 
-    let Some(configured_path) = config
+    let configured_path = config
         .get("piper_voices_path")
         .and_then(Value::as_str)
-    else {
-        send_message(&json!({
-            "ok": false,
-            "error": "Missing piper_voices_path in config"
-        }))?;
-        return Ok(());
-    };
-    //remplacements
- 
+        .unwrap_or("");
+    
+    //remplacements    
     let voices_path = configured_path.replace("{home}", &home);
 
 
@@ -93,12 +89,18 @@ fn main() -> io::Result<()> {
     let home = env::var("HOME").unwrap_or_default();
     let piperplay = format!("{home}/.local/bin/piperplay");
 
-    //2026-12-05 15:03:25 - Launch command
-    let result = Command::new(piperplay)
-        .arg(language)  
-        .env("PIPER_VOICES_PATH", voices_path)
+
+        //2026-12-05 15:03:25 - Launch command
+    let mut command = Command::new(piperplay);
+    command.arg(language)
         .stdin(Stdio::piped())
-        .stdout(Stdio::null())
+        .stdout(Stdio::null());
+
+    if !voices_path.is_empty() {
+        command.env("PIPER_VOICES_PATH", &voices_path);
+    }
+
+    let result = command
         .spawn()
         .and_then(|mut child| {
             if let Some(mut stdin) = child.stdin.take() {

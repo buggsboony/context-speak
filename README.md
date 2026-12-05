@@ -8,12 +8,15 @@ context menu.
      cp piperplay ~/.local/bin/piperplay -v
 
 ### Export variables for piperplay in ~/.zshrc or ~/.bashrc
-export PATH="$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin"
+export PATH="$PATH:$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin"
 export PIPER_VOICES_PATH="$HOME/piper/voices"
 
 ### Test piperplay
      echo hello | piperplay en
      echo bonsoir | piperplay fr
+### Set your voices in  `~/.local/bin/piperplay`
+export PIPER_VOICE_FR="$HOME/.local/share/piper/voices/fr_FR-upmc-medium.onnx"
+export PIPER_VOICE_EN="$HOME/.local/share/piper/voices/en_US-lessac-medium.onnx"
 
 ## native-host (Rust program), 
     cargo build --release
@@ -41,6 +44,8 @@ But should work within other chromium based browser with adjustments in scripts 
     }
     EOF
 ```
+### You might have to set some permissions
+flatpak override --user --talk-name=org.freedesktop.Flatpak org.ecosia.Browser
 
 
 ## Load the extension
